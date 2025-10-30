@@ -1,5 +1,6 @@
 package org.t2404e.salarymanagementapp.Controller;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.t2404e.salarymanagementapp.Entity.Employee;
@@ -21,10 +22,7 @@ public class EmployeeController {
         return employeeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
     }
-    @PostMapping
-    public Employee createEmployee(@RequestBody Employee employee) {
-        return employeeRepository.save(employee);
-    }
+
     @PutMapping("/{id}")
     public Employee updateEmployee(@PathVariable Long id, @RequestBody Employee updatedEmployee) {
         Employee employee = employeeRepository.findById(id)
@@ -39,6 +37,14 @@ public class EmployeeController {
     public String deleteEmployee(@PathVariable Long id) {
         employeeRepository.deleteById(id);
         return "Employee deleted with id: " + id;
+    }
+    @GetMapping("/search")
+    public List<Employee> searchEmployees(@RequestParam("name") String name) {
+        return employeeRepository.findByNameContainingIgnoreCase(name);
+    }
+    @PostMapping
+    public Employee createEmployee(@Valid @RequestBody Employee employee) {
+        return employeeRepository.save(employee);
     }
 
 }
